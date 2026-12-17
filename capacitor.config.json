@@ -1,0 +1,6 @@
+{
+  "appId": "app.yugorlab.kyodobubblestudio",
+  "appName": "Kyodo Bubble Studio",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}
