@@ -20,7 +20,7 @@
 
   const cfg = {
     stretchX:64, stretchY:64, zoom:100,
-    insets:{top:18,right:18,bottom:18,left:18},
+    insets:{top:14,right:25.5,bottom:14,left:25.5},
     colors:{text:"#FFFFFF",mention:"#66D9EF",link:"#9B8CFF"}
   };
   const ranges = ["stretchX","stretchY","insetTop","insetRight","insetBottom","insetLeft","zoom"];
