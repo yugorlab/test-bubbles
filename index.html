@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#091329">
+  <title>Kyodo Bubble Studio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">K</div>
+    <div class="brand-copy"><strong>Kyodo Bubble Studio</strong><span>Bubble editor · 0.1.0</span></div>
+    <button id="themeHint" class="icon-button" title="О приложении" aria-label="О приложении">?</button>
+  </header>
+
+  <main class="app-shell">
+    <section class="workspace">
+      <div class="section-heading">
+        <div><span class="eyebrow">LIVE PREVIEW</span><h1>Предпросмотр</h1></div>
+        <span class="status-dot">Локально</span>
+      </div>
+      <div class="chat-stage" id="chatStage">
+        <div class="chat-window">
+          <div class="message-row outgoing">
+            <div class="message-meta">Me</div>
+            <canvas id="bubbleCanvasOut" class="bubble-canvas" width="320" height="128" aria-label="Предпросмотр исходящего пузыря"></canvas>
+            <div class="avatar">K</div>
+          </div>
+          <div class="message-row incoming">
+            <div class="avatar">K</div>
+            <div class="message-content">
+              <div class="message-meta">Friend</div>
+              <canvas id="bubbleCanvasIn" class="bubble-canvas" width="320" height="128" aria-label="Предпросмотр входящего пузыря"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="panel messages-panel">
+        <div class="panel-title"><h2>Сообщения</h2><span class="muted">Тестовый текст</span></div>
+        <label class="field-label" for="outText">Исходящее</label>
+        <textarea id="outText" rows="2">It's time... @Kyodo!</textarea>
+        <label class="field-label" for="inText">Входящее</label>
+        <textarea id="inText" rows="2">OMG, CHEESUS!!
+It's so yummy.~</textarea>
+      </section>
+    </section>
+
+    <aside class="controls">
+      <section class="panel upload-panel">
+        <div class="panel-title"><h2>Изображение пузыря</h2><span class="chip">128 × 128</span></div>
+        <div class="upload-row">
+          <div class="thumb-wrap"><canvas id="sourceThumb" width="128" height="128"></canvas></div>
+          <div class="upload-copy"><strong id="fileName">Демо-пузырь</strong><span id="fileInfo">Можно заменить своим PNG</span>
+            <label class="primary-button file-button">Загрузить PNG<input id="imageInput" type="file" accept="image/png,image/webp,image/jpeg"></label>
+          </div>
+        </div>
+        <p class="hint">Исходное изображение не изменяется. Редактор работает с копией в памяти.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><h2>Растяжение</h2><span class="muted">Nine-slice</span></div>
+        <div class="control-line"><label for="stretchX">Граница X</label><output id="stretchXValue">64 px</output></div>
+        <input id="stretchX" type="range" min="8" max="120" value="64">
+        <div class="control-line"><label for="stretchY">Граница Y</label><output id="stretchYValue">64 px</output></div>
+        <input id="stretchY" type="range" min="8" max="120" value="64">
+        <div class="hint">Центральная область растягивается по обеим осям, края и углы сохраняют пропорции.</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><h2>Отступы текста</h2><span class="muted">Content insets</span></div>
+        <div class="range-grid">
+          <div><div class="control-line"><label for="insetTop">Сверху</label><output id="insetTopValue">18</output></div><input id="insetTop" type="range" min="0" max="60" value="18"></div>
+          <div><div class="control-line"><label for="insetRight">Справа</label><output id="insetRightValue">18</output></div><input id="insetRight" type="range" min="0" max="60" value="18"></div>
+          <div><div class="control-line"><label for="insetBottom">Снизу</label><output id="insetBottomValue">18</output></div><input id="insetBottom" type="range" min="0" max="60" value="18"></div>
+          <div><div class="control-line"><label for="insetLeft">Слева</label><output id="insetLeftValue">18</output></div><input id="insetLeft" type="range" min="0" max="60" value="18"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><h2>Масштаб</h2><output id="zoomValue">100%</output></div>
+        <input id="zoom" type="range" min="60" max="160" value="100">
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><h2>Цвет текста</h2><span class="muted">HEX</span></div>
+        <div class="color-row"><label for="textColor">Основной текст</label><input id="textColor" type="color" value="#ffffff"><input id="textHex" class="hex-input" value="#FFFFFF" maxlength="7"></div>
+        <div class="color-row"><label for="mentionColor">Упоминания @</label><input id="mentionColor" type="color" value="#66d9ef"><input id="mentionHex" class="hex-input" value="#66D9EF" maxlength="7"></div>
+        <div class="color-row"><label for="linkColor">Ссылки</label><input id="linkColor" type="color" value="#9b8cff"><input id="linkHex" class="hex-input" value="#9B8CFF" maxlength="7"></div>
+      </section>
+
+      <section class="panel export-panel">
+        <div class="panel-title"><h2>Экспорт</h2></div>
+        <button id="exportBubble" class="primary-button full">Сохранить PNG пузыря</button>
+        <button id="exportPreview" class="secondary-button full">Сохранить PNG переписки</button>
+        <button id="saveConfig" class="secondary-button full">Сохранить настройки JSON</button>
+        <label class="secondary-button full file-button">Загрузить настройки JSON<input id="configInput" type="file" accept="application/json,.json"></label>
+      </section>
+      <p class="footer-note">Kyodo Bubble Studio · Независимый локальный инструмент</p>
+    </aside>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="js/bubble-renderer.js"></script>
+  <script src="js/preview.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
