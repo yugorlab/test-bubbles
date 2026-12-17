@@ -5,8 +5,8 @@ window.BubbleRenderer = (() => {
     height: 128,
     bubbleWidth: 105,
     bubbleHeight: 105,
-    textWidth: 54,
-    textHeight: 77
+    textWidth: 38,
+    textHeight: 32
   };
 
   // Вычисляем границы центральной области.
@@ -192,93 +192,37 @@ window.BubbleRenderer = (() => {
     });
   }
 
-  function render(canvas, image, text, cfg, widthOverride) {
-    const ctx = canvas.getContext("2d");
+  function render(canvas, image, text, cfg) {
+  const ctx = canvas.getContext("2d");
 
-    const scale = cfg.zoom / 100;
-    const fontSize = 14 * scale;
+  const targetW = 128;
+  const targetH = 128;
+  const fontSize = 14;
 
-    const innerWidth = Math.max(
-      80,
-      widthOverride || Math.min(320, TEMPLATE.width * 2.1)
-    );
+  canvas.width = targetW;
+  canvas.height = targetH;
 
-    const availableTextWidth = Math.max(
-      40,
-      innerWidth - cfg.insets.left - cfg.insets.right
-    );
+  canvas.style.width = `${targetW}px`;
+  canvas.style.height = `${targetH}px`;
 
-    ctx.font = `${fontSize}px Arial, sans-serif`;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, targetW, targetH);
 
-    const roughLines = String(text || "")
-      .split("\n")
-      .reduce((sum, paragraph) => {
-        const words = paragraph.split(/\s+/);
-        let line = "";
-        let count = 0;
+  drawNineSlice(
+    ctx,
+    image,
+    targetW,
+    targetH,
+    cfg.stretchX,
+    cfg.stretchY,
+    1
+  );
 
-        words.forEach(word => {
-          const next = line ? line + " " + word : word;
-
-          if (
-            line &&
-            ctx.measureText(next).width > availableTextWidth
-          ) {
-            count++;
-            line = word;
-          } else {
-            line = next;
-          }
-        });
-
-        return count + 1 + sum;
-      }, 0);
-
-    const textHeight = roughLines * fontSize * 1.35;
-
-    const targetW = Math.max(100, innerWidth * scale);
-
-    const targetH = Math.max(
-      66,
-      (
-        cfg.insets.top +
-        cfg.insets.bottom +
-        textHeight +
-        8
-      ) * scale
-    );
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    canvas.width = Math.round(targetW * dpr);
-    canvas.height = Math.round(targetH * dpr);
-
-    canvas.style.width = `${targetW}px`;
-    canvas.style.height = `${targetH}px`;
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, targetW, targetH);
-
-    drawNineSlice(
-      ctx,
-      image,
-      targetW,
-      targetH,
-      cfg.stretchX,
-      cfg.stretchY,
-      scale
-    );
-
-    drawText(ctx, text, targetW, targetH, {
-      insets: {
-        left: cfg.insets.left * scale,
-        right: cfg.insets.right * scale,
-        top: cfg.insets.top * scale,
-        bottom: cfg.insets.bottom * scale
-      },
-      fontSize,
-      colors: cfg.colors
-    });
+  drawText(ctx, text, targetW, targetH, {
+    insets: cfg.insets,
+    fontSize,
+    colors: cfg.colors
+  });
   }
 
   return {
