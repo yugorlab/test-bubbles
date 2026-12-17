@@ -165,29 +165,25 @@ window.BubbleRenderer = (() => {
     (maxHeight - totalHeight) / 2
   );
 
-  const centerX = padding.left + maxWidth / 2;
+  const textX = padding.left;
 
   lines.forEach((line, index) => {
     const y = startY + index * lineHeight;
 
     if (y + lineHeight <= height - padding.bottom + 1) {
-      drawColoredLine(ctx, line, centerX, y, cfg.colors);
+      drawColoredLine(ctx, line, textX, y, cfg.colors);
     }
   });
 }
 
   
+
 function drawColoredLine(ctx, line, x, y, colors) {
   const parts = line
     .split(/(@[\w.-]+|https?:\/\/\S+)/g)
     .filter(Boolean);
 
-  const totalWidth = parts.reduce(
-    (sum, part) => sum + ctx.measureText(part).width,
-    0
-  );
-
-  let cursor = x - totalWidth / 2;
+  let cursor = x;
 
   parts.forEach(part => {
     const isMention = part.startsWith("@");
@@ -203,6 +199,7 @@ function drawColoredLine(ctx, line, x, y, colors) {
     cursor += ctx.measureText(part).width;
   });
 }
+
 
   function render(canvas, image, text, cfg) {
   const ctx = canvas.getContext("2d");
