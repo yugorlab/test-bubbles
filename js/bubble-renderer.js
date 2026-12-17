@@ -125,72 +125,84 @@ window.BubbleRenderer = (() => {
   }
 
   function drawText(ctx, text, width, height, cfg) {
-    const padding = cfg.insets;
+  const padding = cfg.insets;
 
-    const maxWidth = Math.max(
-      20,
-      width - padding.left - padding.right
-    );
+  const maxWidth = Math.max(
+    20,
+    width - padding.left - padding.right
+  );
 
-    const fontSize = cfg.fontSize || 14;
-    const lineHeight = fontSize * 1.35;
+  const maxHeight = height - padding.top - padding.bottom;
+  const fontSize = cfg.fontSize || 14;
+  const lineHeight = fontSize * 1.35;
 
-    ctx.font = `${fontSize}px Arial, sans-serif`;
-    ctx.textBaseline = "top";
+  ctx.font = `${fontSize}px Arial, sans-serif`;
+  ctx.textBaseline = "top";
 
-    const lines = [];
+  const lines = [];
 
-    String(text || "").split("\n").forEach(paragraph => {
-      const words = paragraph.split(/\s+/);
-      let line = "";
+  String(text || "").split("\n").forEach(paragraph => {
+    const words = paragraph.split(/\s+/);
+    let line = "";
 
-      words.forEach(word => {
-        const test = line ? line + " " + word : word;
+    words.forEach(word => {
+      const test = line ? line + " " + word : word;
 
-        if (line && ctx.measureText(test).width > maxWidth) {
-          lines.push(line);
-          line = word;
-        } else {
-          line = test;
-        }
-      });
-
-      lines.push(line);
-    });
-
-    let y = padding.top;
-
-    lines.forEach(line => {
-      if (y + lineHeight > height - padding.bottom + 1) {
-        return;
+      if (line && ctx.measureText(test).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = test;
       }
-
-      drawColoredLine(ctx, line, padding.left, y, cfg.colors);
-      y += lineHeight;
     });
-  }
 
-  function drawColoredLine(ctx, line, x, y, colors) {
-    const parts = line
-      .split(/(@[\w.-]+|https?:\/\/\S+)/g)
-      .filter(Boolean);
+    lines.push(line);
+  });
 
-    let cursor = x;
+  const totalHeight = lines.length * lineHeight;
+  const startY = padding.top + Math.max(
+    0,
+    (maxHeight - totalHeight) / 2
+  );
 
-    parts.forEach(part => {
-      const isMention = part.startsWith("@");
-      const isLink = /^https?:\/\//.test(part);
+  const centerX = padding.left + maxWidth / 2;
 
-      ctx.fillStyle = isMention
-        ? colors.mention
-        : isLink
-          ? colors.link
-          : colors.text;
+  lines.forEach((line, index) => {
+    const y = startY + index * lineHeight;
 
-      ctx.fillText(part, cursor, y);
-      cursor += ctx.measureText(part).width;
-    });
-  }
+    if (y + lineHeight <= height - padding.bottom + 1) {
+      drawColoredLine(ctx, line, centerX, y, cfg.colors);
+    }
+  });
+}
+
+  
+function drawColoredLine(ctx, line, x, y, colors) {
+  const parts = line
+    .split(/(@[\w.-]+|https?:\/\/\S+)/g)
+    .filter(Boolean);
+
+  const totalWidth = parts.reduce(
+    (sum, part) => sum + ctx.measureText(part).width,
+    0
+  );
+
+  let cursor = x - totalWidth / 2;
+
+  parts.forEach(part => {
+    const isMention = part.startsWith("@");
+    const isLink = /^https?:\/\//.test(part);
+
+    ctx.fillStyle = isMention
+      ? colors.mention
+      : isLink
+        ? colors.link
+        : colors.text;
+
+    ctx.fillText(part, cursor, y);
+    cursor += ctx.measureText(part).width;
+  });
+}
 
   function render(canvas, image, text, cfg) {
   const ctx = canvas.getContext("2d");
